@@ -1,134 +1,203 @@
-# 🎄 Elf Desk: memory assignment
+<p align="center">
+  <img src="docs/images/hero.png" width="100%" alt="Elf Desk: a Christmas gift planner that works, except it can't remember anything. You build its memory.">
+</p>
 
-Elf Desk is a Christmas gift planner. You tell it who is on your gift list, it suggests gifts from a catalogue, puts them in a gift sack and sends the order.
+<p align="center">
+  <a href="#quick-start"><img src="docs/images/nav-start.png" width="18%" alt="Quick start"></a>
+  <a href="#the-10-todos"><img src="docs/images/nav-todos.png" width="18%" alt="The 10 TODOs"></a>
+  <a href="#commands"><img src="docs/images/nav-commands.png" width="18%" alt="Commands"></a>
+  <a href="#stuck"><img src="docs/images/nav-stuck.png" width="18%" alt="I'm stuck"></a>
+  <a href="#submit"><img src="docs/images/nav-submit.png" width="18%" alt="Submit"></a>
+</p>
 
-The app is complete except for its **memory**. You fill in 10 TODOs, the tests check each one, and the whole system runs.
+Fill in **10 TODOs** across 8 files. Each one has its own test. Green means move on.
 
-> Start with **[GUIDE.md](GUIDE.md)**. It takes you through the assignment step by step.
-> When every test passes, run the **test scenario** in [TEST_SCENARIO.md](TEST_SCENARIO.md) to check what your system stores, and where.
+> [!TIP]
+> **New here?** Open the **[step-by-step guide (PDF)](docs/Elf_Desk_Step_by_Step_Guide.pdf)** and keep it beside you. It walks you through every TODO.
 
-## What remembers what
+## Your path
 
-| Layer | Where | Holds | TODO |
-| --- | --- | --- | --- |
-| Sign-ins | Redis | token → user, expires | 1 |
-| Chat list | Redis | the user's chats, newest first | 2 |
-| Checkpoints | Redis 8 | every message of one chat | 3 |
-| Context control | in the graph | trimming and a running summary | 4, 5 |
-| Long-term memory | Postgres (store) | people on the gift list, preferences | 6, 7, 8 |
-| The agent | in the graph | puts all of it into the prompt | 9 |
-| Forget me | every layer | deletes the user, then checks | 10 |
+Click a card to jump to that step.
 
-## The agent graph
+<p align="center">
+  <a href="GUIDE.md#step-0-set-up-15-min"><img src="docs/images/step-0.png" width="32%" alt="Step 0: Set up"></a>
+  <a href="GUIDE.md#step-1-sign-ins-and-chat-list-redis"><img src="docs/images/step-1.png" width="32%" alt="Step 1: Redis basics, TODO 1 and 2"></a>
+  <a href="GUIDE.md#step-2-save-every-chat-checkpointer"><img src="docs/images/step-2.png" width="32%" alt="Step 2: Save every chat, TODO 3"></a>
+  <a href="GUIDE.md#step-3-keep-the-prompt-small-trim-and-summary"><img src="docs/images/step-3.png" width="32%" alt="Step 3: Shrink the prompt, TODO 4 and 5"></a>
+  <a href="GUIDE.md#step-4-remember-the-user-across-chats-store"><img src="docs/images/step-4.png" width="32%" alt="Step 4: Remember people, TODO 6, 7 and 8"></a>
+  <a href="GUIDE.md#step-5-wire-it-into-the-agent"><img src="docs/images/step-5.png" width="32%" alt="Step 5: Wire the agent, TODO 9. The app runs now."></a>
+  <a href="GUIDE.md#step-6-forget-me"><img src="docs/images/step-6.png" width="32%" alt="Step 6: Forget me, TODO 10"></a>
+  <a href="GUIDE.md#step-7-run-the-test-scenario"><img src="docs/images/step-7.png" width="32%" alt="Step 7: Run the test scenario"></a>
+  <a href="GUIDE.md#step-8-finish-and-submit"><img src="docs/images/step-8.png" width="32%" alt="Step 8: Submit"></a>
+</p>
 
-![Elf Desk agent graph](docs/Elf_Desk_Agent_Graph.png)
+## What you are building
 
-More detail: [problem brief (PDF)](docs/Elf_Desk_Problem_Brief.pdf) and [step-by-step guide (PDF)](docs/Elf_Desk_Step_by_Step_Guide.pdf).
+<p align="center">
+  <img src="docs/images/memory-map.png" width="100%" alt="Memory map. Redis holds sign-ins (TODO 1) and the chat list (TODO 2). Redis 8 holds checkpoints (TODO 3), trimmed and summarised (TODO 4, 5). Postgres holds people and preferences (TODO 6, 7, 8). The agent puts it into one prompt (TODO 9). Forget me clears every layer (TODO 10).">
+</p>
 
-## Project structure
+<details>
+<summary><b>See the agent graph</b></summary>
+<br>
 
-```text
-C5-Winter-Break-Assignment/
-├── api.py                 FastAPI backend                         (given)
-├── app.py                 Streamlit screen                        (given)
-├── elfdesk/
-│   ├── config.py          settings from .env                      (given)
-│   ├── data.py            demo users and the gift catalogue       (given)
-│   ├── db.py              Postgres pool                           (given)
-│   ├── prompts.py         prompts                                 (given)
-│   ├── sack.py            the gift sack in Redis                  (given)
-│   ├── sessions.py        tokens and chat list                    TODO 1, 2
-│   ├── checkpointer.py    RedisSaver                              TODO 3
-│   ├── context.py         trimming and summary                    TODO 4, 5
-│   ├── store.py           PostgresStore                           TODO 6
-│   ├── memories.py        load and delete memories                TODO 7
-│   ├── tools.py           the model's tools                       TODO 8
-│   ├── graph.py           the LangGraph agent                     TODO 9
-│   └── forget.py          forget me                               TODO 10
-├── scripts/
-│   ├── check_setup.py     checks .env, Redis and Postgres
-│   ├── seed.py            tables, gifts, demo orders and sack
-│   ├── seed_memories.py   Holly's saved memories (after TODO 6)
-│   ├── run_scenario.py    the 12-message test scenario -> RUN_REPORT.md
-│   └── grade.py           your score
-├── tests/                 one test file per TODO                  (given)
-├── docs/                  problem brief, guide (PDF), agent graph (given)
-├── .env.example           copy to .env and fill in
-├── requirements.txt       Python packages                         (given)
-├── DESIGN.md              your design choices                     (you fill this)
-├── GUIDE.md               the step-by-step guide
-└── TEST_SCENARIO.md       the test scenario and its ideal results
+![The Elf Desk agent graph](docs/Elf_Desk_Agent_Graph.png)
+
+</details>
+
+## Quick start
+
+**You need:** Python 3.11+, [Redis Cloud](https://redis.io/cloud/) on **Redis 8**, Postgres (local or [Neon](https://neon.tech)) and an [OpenRouter](https://openrouter.ai) key. The free Redis and Neon plans are enough.
+
+**1. Get the code and install**
+
+```bash
+git clone https://github.com/aditya-ag26/C5-Winter-Break-Assignment.git
+cd C5-Winter-Break-Assignment
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
 ```
 
-## Demo accounts
+<details>
+<summary><b>On Windows? Use this instead</b></summary>
 
-There is no password. Type the email and click **Sign in**.
+```powershell
+git clone https://github.com/aditya-ag26/C5-Winter-Break-Assignment.git
+cd C5-Winter-Break-Assignment
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.example .env
+```
 
-| Email | Starts with | Use it for |
-| --- | --- | --- |
-| `noel@example.com` | nothing | the walk-through in GUIDE.md |
-| `holly@example.com` | 2 past orders, 2 gifts in the sack, 4 saved memories | seeing long-term memory in a new chat |
-| `ivy@example.com` | 1 past order | trying "Forget me" (the order is kept) |
+</details>
 
-`python -m scripts.seed` loads the gifts, orders and Holly's sack. `python -m scripts.seed_memories` loads Holly's memories (it needs TODO 6).
+**2. Open `.env`** and fill in `OPENROUTER_API_KEY`, `REDIS_URL` and `DATABASE_URL`.
 
-## What you need
+**3. Load the data and check**
 
-- Python 3.11 or newer
-- A **Redis Cloud** database on **Redis 8** (free plan). Upstash does not work: the checkpointer needs Redis 8.
-- **Postgres**: local, or a free Neon database
-- Your **OpenRouter** key
+```bash
+python -m scripts.seed
+python -m scripts.check_setup
+```
 
-## Data at a glance
+Every line says **OK**? Start with TODO 1.
 
-| What | Where | Size after `scripts.seed` |
-| --- | --- | --- |
-| Gift catalogue | Postgres `gifts` | 132 gifts, 9 categories, ₹299 to ₹8,999, ages 0 to adult |
-| Order history | Postgres `orders`, `order_items` | about 220 orders from 42 customers (same rows on every machine) |
-| Demo users | `elfdesk/data.py` | 3 sign-ins + 1 for the test scenario |
-| Holly's history | Redis sack, store | 2 gifts in her sack, 4 saved memories |
-| Your chats | Redis checkpoints | grows as you chat, expires by itself |
+> [!WARNING]
+> Upstash does not work here. The checkpointer needs Redis 8.
 
-The whole Postgres database stays under 10 MB and Redis at a few MB, well inside the free plans.
+## The 10 TODOs
+
+Open the file, search for the TODO's name, write your code between the markers, run its test.
+
+| TODO | Build | Open | Test |
+| :---: | --- | --- | --- |
+| **1** | Sign-in tokens | [sessions.py](elfdesk/sessions.py) | [test_task01_tokens](tests/test_task01_tokens.py) |
+| **2** | Chat list | [sessions.py](elfdesk/sessions.py) | [test_task02_chat_list](tests/test_task02_chat_list.py) |
+| **3** | Checkpointer | [checkpointer.py](elfdesk/checkpointer.py) | [test_task03_checkpointer](tests/test_task03_checkpointer.py) |
+| **4** | Trimming | [context.py](elfdesk/context.py) | [test_task04_trim](tests/test_task04_trim.py) |
+| **5** | Summary | [context.py](elfdesk/context.py) | [test_task05_summarise](tests/test_task05_summarise.py) |
+| **6** | Long-term store | [store.py](elfdesk/store.py) | [test_task06_store](tests/test_task06_store.py) |
+| **7** | Load and delete memories | [memories.py](elfdesk/memories.py) | [test_task07_memories](tests/test_task07_memories.py) |
+| **8** | Memory tools | [tools.py](elfdesk/tools.py) | [test_task08_tools](tests/test_task08_tools.py) |
+| **9** | The agent 🎉 *app runs* | [graph.py](elfdesk/graph.py) | [test_task09_graph](tests/test_task09_graph.py) |
+| **10** | Forget me | [forget.py](elfdesk/forget.py) | [test_task10_forget](tests/test_task10_forget.py) |
+
+> [!IMPORTANT]
+> Write **only between the TODO markers**. Do not edit given files or tests, and do not add packages. The grader checks.
 
 ## Commands
 
-| Step | Windows (PowerShell) | macOS / Linux |
+| I want to | Run |
+| --- | --- |
+| Test one TODO | `pytest tests/test_task01_tokens.py` |
+| Test everything | `pytest` |
+| Load Holly's memories (after TODO 6) | `python -m scripts.seed_memories` |
+| Start the app (after TODO 9) | `python api.py`, then `streamlit run app.py` in a second terminal |
+| Run the test scenario | `python -m scripts.run_scenario` |
+| See my score | `python -m scripts.grade` |
+
+Tests are free. The test scenario makes about 25 model calls, a few cents.
+
+<details>
+<summary><b>Demo accounts</b> (no password, just the email)</summary>
+
+| Sign in as | Starts with | Use it to |
 | --- | --- | --- |
-| Create the venv | `python -m venv .venv` | `python3 -m venv .venv` |
-| Activate it | `.venv\Scripts\activate` | `source .venv/bin/activate` |
-| Install | `pip install -r requirements.txt` | same |
-| Create `.env` | `copy .env.example .env` | `cp .env.example .env` |
-| Load gifts, orders, sack | `python -m scripts.seed` | same |
-| Load Holly's memories (after TODO 6) | `python -m scripts.seed_memories` | same |
-| Check the setup | `python -m scripts.check_setup` | same |
-| Test one TODO | `pytest tests/test_task01_tokens.py` | same |
-| Test everything | `pytest` | same |
-| Start the API | `python api.py` | same |
-| Start the screen (2nd terminal) | `streamlit run app.py` | same |
-| Run the test scenario | `python -m scripts.run_scenario` | same |
-| See your score | `python -m scripts.grade` | same |
+| `noel@example.com` | nothing | follow the guide |
+| `holly@example.com` | 2 orders, 2 gifts in the sack, 4 memories | see memory work in a new chat |
+| `ivy@example.com` | 1 order | try **Forget me** (the order is kept) |
 
-The tests never call the model, so they cost no credits. The test scenario does (about 25 calls, a few cents). Both use your Redis and Postgres, and they clean up after themselves.
+</details>
 
-## Rules
+<details>
+<summary><b>What is in each folder</b></summary>
 
-1. Write code **only between** `# ---- your code: TODO ... ----` and `# ---- end of TODO ... ----`.
-2. Do not edit given files or tests. Do not add packages. `scripts.grade` checks this.
-3. Never push `.env`. It is in `.gitignore`.
+| Where | What | You |
+| --- | --- | --- |
+| [elfdesk/](elfdesk) | the app's code, with the TODOs | **edit** 8 files |
+| [DESIGN.md](DESIGN.md) | your design choices | **edit** |
+| [scripts/](scripts) | seed, check, scenario, grade | **run** |
+| [tests/](tests) | one test file per TODO | **run** |
+| [api.py](api.py), [app.py](app.py) | the backend and the screen | **run** |
+| [docs/](docs) | the guide and the problem brief | **read** |
+
+</details>
+
+<details>
+<summary><b>What data gets loaded</b></summary>
+
+- **132 gifts** in 9 categories, ₹299 to ₹8,999
+- **About 220 past orders** from 42 customers, the same on every machine
+- **Under 10 MB** in Postgres and a few MB in Redis, well inside the free plans
+
+</details>
+
+## Stuck?
+
+| You see | Do this |
+| --- | --- |
+| `TODO 3 is not done yet` | That TODO is still blank. Fill it in |
+| An assert about `ttl` | Add the expiry, or check the unit: seconds or minutes |
+| `unknown command 'FT...'` | Your Redis is not Redis 8. Use Redis Cloud |
+| `relation "gifts" does not exist` | Run `python -m scripts.seed` |
+| `ModuleNotFoundError: elfdesk` | Go to the project folder and turn on `.venv` |
+| The app says the API is not running | Start `python api.py` in another terminal |
+| `code outside the TODO blocks was changed` | Undo those edits. `git diff` shows them |
+
+A scenario check failed? See [which TODO to look at](TEST_SCENARIO.md#when-a-check-fails).
 
 ## Submit
 
-1. Run `python -m scripts.run_scenario` (creates `RUN_REPORT.md`), then `python -m scripts.grade`, and fill in `DESIGN.md`.
-2. Create a **public** GitHub repo and push this folder.
-3. Run `git status` first: `.env` must not appear, `RUN_REPORT.md` and `DESIGN.md` must.
-4. Share the repo link on the submission post.
+<p align="center">
+  <img src="docs/images/marks.png" width="100%" alt="100 points: TODO 1 to 10 are worth 80, end to end tests 5, RUN_REPORT.md code checks 5, DESIGN.md 10">
+</p>
 
-### Marks
+1. Run `python -m scripts.run_scenario`. It writes `RUN_REPORT.md`.
+2. Fill in [DESIGN.md](DESIGN.md), then run `python -m scripts.grade`.
+3. Create an empty **public** repo on GitHub and push your work to it:
 
-| Part | Points |
+   ```bash
+   git remote set-url origin https://github.com/<you>/<repo>.git
+   git add .
+   git status
+   git commit -m "Elf Desk memory assignment"
+   git push -u origin main
+   ```
+
+4. Share your repo link on the submission post.
+
+> [!CAUTION]
+> Never push `.env`. Check `git status` before you commit: `.env` must not be listed, `RUN_REPORT.md` must be.
+
+## All the docs
+
+| Open | For |
 | --- | --- |
-| TODO 1 to 10 (tests) | 80 |
-| End to end tests | 5 |
-| RUN_REPORT.md, CODE checks | 5 |
-| DESIGN.md | 10 |
+| 📘 **[Step-by-step guide (PDF)](docs/Elf_Desk_Step_by_Step_Guide.pdf)** | every TODO explained, with hints and common mistakes |
+| 🎯 **[Problem brief (PDF)](docs/Elf_Desk_Problem_Brief.pdf)** | what you are building and why |
+| 🧭 **[GUIDE.md](GUIDE.md)** | the short version of the guide |
+| ✅ **[TEST_SCENARIO.md](TEST_SCENARIO.md)** | the 12 messages and their ideal results |
+| ✍️ **[DESIGN.md](DESIGN.md)** | your design choices, worth 10 points |
